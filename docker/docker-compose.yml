@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: supportplatform_api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=SupportPlatformDb;User Id=sa;Password=YourSecurePassword123!;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - ConnectionStrings__Redis=redis:6379
+      - JwtSettings__SecretKey=SuperSecretKeyWithAtLeast256BitsLengthForProductionGradeSecurity!
+      - JwtSettings__Issuer=SupportPlatformApi
+      - JwtSettings__Audience=SupportPlatformClients
+    depends_on:
+      - sqlserver
+      - redis
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: supportplatform_sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourSecurePassword123!
+    ports:
+      - "1433:1433"
+
+  redis:
+    image: redis:alpine
+    container_name: supportplatform_redis
+    ports:
+      - "6379:6379"
